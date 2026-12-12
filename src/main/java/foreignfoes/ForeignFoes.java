@@ -36,7 +36,7 @@ public final class ForeignFoes {
     public static final RegistryObject<EntityType<MossbackLizard>> MOSSBACK_LIZARD =
             registerEntity("mossback_lizard", MossbackLizard::new, MobCategory.CREATURE, 1.1F, 0.95F);
     public static final RegistryObject<EntityType<AnimatedMonster>> HITOTSUME_KASA =
-            registerMonster("hitotsume_kasa", 0.85F, 2.3F,
+            registerMonster("hitotsume_kasa", 0.85F, 2.2F,
                     new Attack("attack_slash", 8, 22),
                     new Attack("attack_sweep", 10, 24),
                     new Attack("attack_thrust", 9, 20));
