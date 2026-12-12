@@ -21,6 +21,11 @@ minecraft {
         configureEach {
             workingDirectory project.file('run')
 
+            // GeckoLib's published Mixin refmap uses SRG names.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', layout.buildDirectory.file('createSrgToMcp/output.srg').get().asFile.absolutePath
+            property 'geckolib.disable_examples', 'true'
+
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -43,8 +48,21 @@ minecraft {
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
+repositories {
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroup 'software.bernie.geckolib'
+            includeModule 'com.eliotlash.mclib', 'mclib'
+        }
+    }
+}
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    implementation 'com.eliotlash.mclib:mclib:20'
 }
 
 tasks.named('processResources', ProcessResources) {
@@ -52,6 +70,7 @@ tasks.named('processResources', ProcessResources) {
         minecraft_version: minecraft_version,
         forge_version_range: forge_version_range,
         loader_version_range: loader_version_range,
+        geckolib_version: geckolib_version,
         mod_id: mod_id,
         mod_name: mod_name,
         mod_version: mod_version,

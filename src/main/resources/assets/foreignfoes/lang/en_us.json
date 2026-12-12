@@ -1,0 +1,13 @@
+{
+  "entity.foreignfoes.thornback_serpent": "Thornback Serpent",
+  "entity.foreignfoes.mossback_lizard": "Mossback Lizard",
+  "entity.foreignfoes.hitotsume_kasa": "Hitotsume Kasa",
+  "entity.foreignfoes.oborogarasu": "Oborogarasu",
+  "entity.foreignfoes.shoulder_reaper": "Shoulder Reaper",
+  "item.foreignfoes.thornback_serpent_spawn_egg": "Thornback Serpent Spawn Egg",
+  "item.foreignfoes.mossback_lizard_spawn_egg": "Mossback Lizard Spawn Egg",
+  "item.foreignfoes.hitotsume_kasa_spawn_egg": "Hitotsume Kasa Spawn Egg",
+  "item.foreignfoes.oborogarasu_spawn_egg": "Oborogarasu Spawn Egg",
+  "item.foreignfoes.shoulder_reaper_spawn_egg": "Shoulder Reaper Spawn Egg",
+  "itemGroup.foreignfoes.creatures": "Foreign Foes"
+}

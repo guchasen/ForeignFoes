@@ -1,11 +1,107 @@
 package foreignfoes;
 
+import foreignfoes.entity.AnimatedMonster;
+import foreignfoes.entity.AnimatedMonster.Attack;
+import foreignfoes.entity.MossbackLizard;
+import foreignfoes.entity.ShoulderReaper;
+import foreignfoes.entity.ThornbackSerpent;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 @Mod(ForeignFoes.MOD_ID)
 public final class ForeignFoes {
     public static final String MOD_ID = "foreignfoes";
 
-    public ForeignFoes() {
+    private static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
+
+    public static final RegistryObject<EntityType<ThornbackSerpent>> THORNBACK_SERPENT =
+            registerEntity(ThornbackSerpent.ID, ThornbackSerpent::new, MobCategory.MONSTER, 1.35F, 1.55F);
+    public static final RegistryObject<EntityType<MossbackLizard>> MOSSBACK_LIZARD =
+            registerEntity("mossback_lizard", MossbackLizard::new, MobCategory.CREATURE, 1.1F, 0.95F);
+    public static final RegistryObject<EntityType<AnimatedMonster>> HITOTSUME_KASA =
+            registerMonster("hitotsume_kasa", 0.85F, 2.3F,
+                    new Attack("attack_slash", 8, 22),
+                    new Attack("attack_sweep", 10, 24),
+                    new Attack("attack_thrust", 9, 20));
+    public static final RegistryObject<EntityType<AnimatedMonster>> OBOROGARASU =
+            registerMonster("oborogarasu", 0.9F, 1.95F,
+                    new Attack("attack_hook_sweep", 10, 26),
+                    new Attack("attack_overhead", 13, 26),
+                    new Attack("attack_leap_slash", 12, 25));
+    public static final RegistryObject<EntityType<ShoulderReaper>> SHOULDER_REAPER =
+            registerEntity(ShoulderReaper.ID, ShoulderReaper::new, MobCategory.MONSTER, 1.0F, 1.95F);
+
+    private static final RegistryObject<Item> THORNBACK_SERPENT_EGG = registerEgg(THORNBACK_SERPENT, 0x48553D, 0xC18144);
+    private static final RegistryObject<Item> MOSSBACK_LIZARD_EGG = registerEgg(MOSSBACK_LIZARD, 0x496134, 0xB4C478);
+    private static final RegistryObject<Item> HITOTSUME_KASA_EGG = registerEgg(HITOTSUME_KASA, 0xA98750, 0xD2C9A2);
+    private static final RegistryObject<Item> OBOROGARASU_EGG = registerEgg(OBOROGARASU, 0x302A49, 0x6B8BBA);
+    private static final RegistryObject<Item> SHOULDER_REAPER_EGG = registerEgg(SHOULDER_REAPER, 0x512A2D, 0xCC8B55);
+
+    static {
+        CREATIVE_TABS.register("creatures", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.foreignfoes.creatures"))
+                .icon(() -> THORNBACK_SERPENT_EGG.get().getDefaultInstance())
+                .displayItems((parameters, output) -> {
+                    output.accept(THORNBACK_SERPENT_EGG.get());
+                    output.accept(MOSSBACK_LIZARD_EGG.get());
+                    output.accept(HITOTSUME_KASA_EGG.get());
+                    output.accept(OBOROGARASU_EGG.get());
+                    output.accept(SHOULDER_REAPER_EGG.get());
+                })
+                .build());
+    }
+
+    public ForeignFoes(FMLJavaModLoadingContext context) {
+        var modEventBus = context.getModEventBus();
+        ENTITY_TYPES.register(modEventBus);
+        ITEMS.register(modEventBus);
+        CREATIVE_TABS.register(modEventBus);
+        modEventBus.addListener(this::registerEntityAttributes);
+    }
+
+    private static <T extends Mob> RegistryObject<EntityType<T>> registerEntity(
+            String id, EntityType.EntityFactory<T> factory, MobCategory category, float width, float height) {
+        return ENTITY_TYPES.register(id, () -> EntityType.Builder.of(factory, category)
+                .sized(width, height)
+                .build(MOD_ID + ":" + id));
+    }
+
+    private static RegistryObject<EntityType<AnimatedMonster>> registerMonster(
+            String id, float width, float height, Attack... attacks) {
+        List<Attack> attackList = List.of(attacks);
+        return registerEntity(id, (type, level) -> new AnimatedMonster(type, level, id, attackList),
+                MobCategory.MONSTER, width, height);
+    }
+
+    private static RegistryObject<Item> registerEgg(RegistryObject<? extends EntityType<? extends Mob>> entity,
+                                                    int baseColor, int spotColor) {
+        return ITEMS.register(entity.getId().getPath() + "_spawn_egg",
+                () -> new ForgeSpawnEggItem(entity, baseColor, spotColor, new Item.Properties()));
+    }
+
+    private void registerEntityAttributes(EntityAttributeCreationEvent event) {
+        var monsterAttributes = AnimatedMonster.createAttributes().build();
+        event.put(THORNBACK_SERPENT.get(), monsterAttributes);
+        event.put(HITOTSUME_KASA.get(), monsterAttributes);
+        event.put(OBOROGARASU.get(), monsterAttributes);
+        event.put(SHOULDER_REAPER.get(), monsterAttributes);
+        event.put(MOSSBACK_LIZARD.get(), MossbackLizard.createAttributes().build());
     }
 }

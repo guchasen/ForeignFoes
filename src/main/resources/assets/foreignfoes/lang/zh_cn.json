@@ -1,0 +1,13 @@
+{
+  "entity.foreignfoes.thornback_serpent": "棘背蛇",
+  "entity.foreignfoes.mossback_lizard": "苔背蜥蜴",
+  "entity.foreignfoes.hitotsume_kasa": "一目笠",
+  "entity.foreignfoes.oborogarasu": "胧鸦",
+  "entity.foreignfoes.shoulder_reaper": "肩镰收割者",
+  "item.foreignfoes.thornback_serpent_spawn_egg": "棘背蛇刷怪蛋",
+  "item.foreignfoes.mossback_lizard_spawn_egg": "苔背蜥蜴刷怪蛋",
+  "item.foreignfoes.hitotsume_kasa_spawn_egg": "一目笠刷怪蛋",
+  "item.foreignfoes.oborogarasu_spawn_egg": "胧鸦刷怪蛋",
+  "item.foreignfoes.shoulder_reaper_spawn_egg": "肩镰收割者刷怪蛋",
+  "itemGroup.foreignfoes.creatures": "Foreign Foes"
+}
