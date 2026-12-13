@@ -4,6 +4,7 @@ import foreignfoes.entity.AnimatedMonster;
 import foreignfoes.entity.AnimatedMonster.Attack;
 import foreignfoes.entity.Cacodemon;
 import foreignfoes.entity.Cinderspine;
+import foreignfoes.entity.Dreamreaver;
 import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.MossbackLizard;
 import foreignfoes.entity.ShoulderReaper;
@@ -61,6 +62,8 @@ public final class ForeignFoes {
                     new Attack("attack_tail_sweep", 14, 31));
     public static final RegistryObject<EntityType<Cacodemon>> CACODEMON =
             registerEntity(Cacodemon.ID, Cacodemon::new, MobCategory.MONSTER, 1.65F, 2.25F);
+    public static final RegistryObject<EntityType<Dreamreaver>> DREAMREAVER =
+            registerEntity(Dreamreaver.ID, Dreamreaver::new, MobCategory.MONSTER, 2.25F, 3.85F);
 
     private static final RegistryObject<Item> THORNBACK_SERPENT_EGG = registerEgg(THORNBACK_SERPENT, 0x48553D, 0xC18144);
     private static final RegistryObject<Item> MOSSBACK_LIZARD_EGG = registerEgg(MOSSBACK_LIZARD, 0x496134, 0xB4C478);
@@ -71,6 +74,7 @@ public final class ForeignFoes {
     private static final RegistryObject<Item> CINDERSPINE_EGG = registerEgg(CINDERSPINE, 0x342D48, 0xFF6816);
     private static final RegistryObject<Item> LEAPER_EGG = registerEgg(LEAPER, 0x684244, 0x9E7062);
     private static final RegistryObject<Item> CACODEMON_EGG = registerEgg(CACODEMON, 0x801B2B, 0x92DE3A);
+    private static final RegistryObject<Item> DREAMREAVER_EGG = registerEgg(DREAMREAVER, 0x66215E, 0xD0FC41);
 
     static {
         CREATIVE_TABS.register("creatures", () -> CreativeModeTab.builder()
@@ -86,6 +90,7 @@ public final class ForeignFoes {
                     output.accept(CINDERSPINE_EGG.get());
                     output.accept(LEAPER_EGG.get());
                     output.accept(CACODEMON_EGG.get());
+                    output.accept(DREAMREAVER_EGG.get());
                 })
                 .build());
     }
@@ -128,6 +133,7 @@ public final class ForeignFoes {
         event.put(CINDERSPINE.get(), Cinderspine.createAttributes().build());
         event.put(LEAPER.get(), monsterAttributes);
         event.put(CACODEMON.get(), Cacodemon.createAttributes().build());
+        event.put(DREAMREAVER.get(), Dreamreaver.createAttributes().build());
         event.put(MOSSBACK_LIZARD.get(), MossbackLizard.createAttributes().build());
     }
 }

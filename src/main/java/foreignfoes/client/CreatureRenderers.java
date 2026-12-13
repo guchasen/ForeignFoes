@@ -3,6 +3,7 @@ package foreignfoes.client;
 import foreignfoes.ForeignFoes;
 import foreignfoes.entity.Cacodemon;
 import foreignfoes.entity.Cinderspine;
+import foreignfoes.entity.Dreamreaver;
 import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.ShoulderReaper;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -38,6 +39,7 @@ public final class CreatureRenderers {
         event.registerEntityRenderer(ForeignFoes.CINDERSPINE.get(), CinderspineRenderer::new);
         register(event, ForeignFoes.LEAPER, 0.7F);
         event.registerEntityRenderer(ForeignFoes.CACODEMON.get(), CacodemonRenderer::new);
+        event.registerEntityRenderer(ForeignFoes.DREAMREAVER.get(), DreamreaverRenderer::new);
     }
 
     private static <T extends Mob & GeoEntity> void register(EntityRenderersEvent.RegisterRenderers event,
@@ -50,6 +52,33 @@ public final class CreatureRenderers {
         private CreatureRenderer(EntityRendererProvider.Context context, GeoModel<T> model, float shadowRadius) {
             super(context, model);
             this.shadowRadius = shadowRadius;
+        }
+    }
+
+    private static final class DreamreaverRenderer extends GeoEntityRenderer<Dreamreaver> {
+        private DreamreaverRenderer(EntityRendererProvider.Context context) {
+            super(context, new DreamreaverModel());
+            shadowRadius = 1.2F;
+            addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        }
+
+        @Override
+        protected float getDeathMaxRotation(Dreamreaver boss) {
+            return 0;
+        }
+    }
+
+    private static final class DreamreaverModel extends DefaultedEntityGeoModel<Dreamreaver> {
+        private DreamreaverModel() {
+            super(ForeignFoes.DREAMREAVER.getId());
+        }
+
+        @Override
+        public void setCustomAnimations(Dreamreaver boss, long instanceId, AnimationState<Dreamreaver> state) {
+            super.setCustomAnimations(boss, instanceId, state);
+            for (Dreamreaver.Form form : Dreamreaver.Form.values()) {
+                getBone(form.bone()).ifPresent(bone -> bone.setHidden(!boss.shows(form)));
+            }
         }
     }
 
