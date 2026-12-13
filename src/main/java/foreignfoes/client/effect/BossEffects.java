@@ -9,6 +9,8 @@ import foreignfoes.entity.Cinderspine;
 import foreignfoes.entity.Dreamreaver;
 import foreignfoes.entity.Dreamreaver.Action;
 import foreignfoes.entity.Duskbell;
+import foreignfoes.entity.Soul;
+import foreignfoes.entity.SoulMove;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
@@ -70,6 +72,7 @@ public final class BossEffects {
     public static Vec3 tipOffset(CastingBoss.TimedAction action, String bone) {
         if (action instanceof Duskbell.Action bell && bell != Duskbell.Action.NONE)
             return tip(bone, "left_bell", "right_bell", 1, -20, -1);
+        if (action instanceof SoulMove move) return SoulEffects.tip(move, bone);
         if (!(action instanceof Action moth)) return null;
         return switch (moth) {
             case LASH -> tip(bone, "thread_l", "thread_r", 6, -30, -12);
@@ -90,7 +93,8 @@ public final class BossEffects {
         history.update(boss.cast());
         Vector3f point = bone.getLocalSpaceMatrix().transformPosition(offset.toVector3f());
         Vec3 pos = boss.getPosition(partial).add(new Vec3(point));
-        (offset.x < 0 ? history.left : history.right).sample(pos, age(boss, partial));
+        boolean left = boss instanceof Soul ? bone.getName().endsWith("_l") : offset.x < 0;
+        (left ? history.left : history.right).sample(pos, age(boss, partial));
     }
 
     @SubscribeEvent
@@ -119,6 +123,10 @@ public final class BossEffects {
                 } else if (boss instanceof Cinderspine scorpion) {
                     new CinderspineEffects(mesh, scorpion, time, event.getPartialTick()).draw(history.left, history.right);
                     continue;
+                } else if (boss instanceof Soul soul) {
+                    var effects = new SoulEffects(mesh, soul, time, event.getPartialTick());
+                    effects.draw();
+                    accent = effects.accent;
                 } else continue;
                 history.left.draw(mesh, time, accent);
                 history.right.draw(mesh, time, accent);
@@ -153,6 +161,14 @@ public final class BossEffects {
                     case LEFT_CRUSH, RIGHT_CRUSH, STAGGER -> 1.6;
                     case VENOM, BITE -> 0.62;
                     default -> 1;
+                };
+            }
+            if (boss instanceof Soul soul) {
+                center = soul.action().center(center, soul.cast().forward());
+                power = switch (soul.action()) {
+                    case SUNDERING, FALLING_STAR, PALM -> 1.2;
+                    case CHAIN, RAIN -> 0.32;
+                    default -> 0.65;
                 };
             }
             double time = age(boss, event.getPartialTick());
