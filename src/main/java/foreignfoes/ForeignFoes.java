@@ -9,6 +9,8 @@ import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.MossbackLizard;
 import foreignfoes.entity.ShoulderReaper;
 import foreignfoes.entity.ThornbackSerpent;
+import foreignfoes.item.BossRelicItem;
+import foreignfoes.item.ConvergenceSealItem;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -77,6 +79,15 @@ public final class ForeignFoes {
     private static final RegistryObject<Item> CACODEMON_EGG = registerEgg(CACODEMON, 0x801B2B, 0x92DE3A);
     private static final RegistryObject<Item> DREAMREAVER_EGG = registerEgg(DREAMREAVER, 0x66215E, 0xD0FC41);
 
+    public static final RegistryObject<Item> CONVERGENCE_SEAL =
+            ITEMS.register("convergence_seal", ConvergenceSealItem::new);
+    private static final RegistryObject<Item> ECHO_BELL =
+            ITEMS.register("echo_bell", () -> new BossRelicItem(BossRelicItem.Power.RESONANCE));
+    private static final RegistryObject<Item> CINDER_HEART =
+            ITEMS.register("cinder_heart", () -> new BossRelicItem(BossRelicItem.Power.CARAPACE));
+    private static final RegistryObject<Item> DREAM_BROOCH =
+            ITEMS.register("dream_brooch", () -> new BossRelicItem(BossRelicItem.Power.ASCENT));
+
     static {
         CREATIVE_TABS.register("creatures", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.foreignfoes.creatures"))
@@ -92,6 +103,10 @@ public final class ForeignFoes {
                     output.accept(LEAPER_EGG.get());
                     output.accept(CACODEMON_EGG.get());
                     output.accept(DREAMREAVER_EGG.get());
+                    output.accept(CONVERGENCE_SEAL.get());
+                    output.accept(ECHO_BELL.get());
+                    output.accept(CINDER_HEART.get());
+                    output.accept(DREAM_BROOCH.get());
                 })
                 .build());
     }

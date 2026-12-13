@@ -10,9 +10,11 @@ import foreignfoes.entity.Cinderspine;
 import foreignfoes.entity.Dreamreaver;
 import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.ShoulderReaper;
+import foreignfoes.item.ConvergenceSealItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -20,6 +22,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.registries.RegistryObject;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -32,6 +35,13 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 @Mod.EventBusSubscriber(modid = ForeignFoes.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CreatureRenderers {
     private CreatureRenderers() {
+    }
+
+    @SubscribeEvent
+    public static void setupItems(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.register(ForeignFoes.CONVERGENCE_SEAL.get(),
+                ResourceLocation.fromNamespaceAndPath(ForeignFoes.MOD_ID, "seal_target"),
+                (stack, level, owner, seed) -> ConvergenceSealItem.target(stack).ordinal() * 0.5F));
     }
 
     @SubscribeEvent
