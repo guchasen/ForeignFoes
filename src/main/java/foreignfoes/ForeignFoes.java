@@ -14,13 +14,18 @@ import foreignfoes.item.ConvergenceSealItem;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -118,6 +123,7 @@ public final class ForeignFoes {
         ITEMS.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
         modEventBus.addListener(this::registerEntityAttributes);
+        modEventBus.addListener(this::registerSpawnPlacements);
     }
 
     private static <T extends Mob> RegistryObject<EntityType<T>> registerEntity(
@@ -138,6 +144,20 @@ public final class ForeignFoes {
                                                     int baseColor, int spotColor) {
         return ITEMS.register(entity.getId().getPath() + "_spawn_egg",
                 () -> new ForgeSpawnEggItem(entity, baseColor, spotColor, new Item.Properties()));
+    }
+
+    private void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        for (EntityType<? extends Monster> type : List.of(THORNBACK_SERPENT.get(), HITOTSUME_KASA.get(),
+                OBOROGARASU.get(), SHOULDER_REAPER.get(), LEAPER.get(), CACODEMON.get())) {
+            event.register(type, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        }
+
+        // MossbackLizard is a PathfinderMob, so it cannot use Animal::checkAnimalSpawnRules directly.
+        event.register(MOSSBACK_LIZARD.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON)
+                        && level.getRawBrightness(pos, 0) > 8,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
     private void registerEntityAttributes(EntityAttributeCreationEvent event) {

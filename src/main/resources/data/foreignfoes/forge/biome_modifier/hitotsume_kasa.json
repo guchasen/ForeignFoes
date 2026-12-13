@@ -1,0 +1,15 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:cherry_grove",
+    "minecraft:bamboo_jungle",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest"
+  ],
+  "spawners": {
+    "type": "foreignfoes:hitotsume_kasa",
+    "weight": 14,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

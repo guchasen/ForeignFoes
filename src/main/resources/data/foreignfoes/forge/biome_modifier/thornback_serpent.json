@@ -1,0 +1,15 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:jungle",
+    "minecraft:bamboo_jungle"
+  ],
+  "spawners": {
+    "type": "foreignfoes:thornback_serpent",
+    "weight": 24,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}
