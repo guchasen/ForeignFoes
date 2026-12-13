@@ -2,6 +2,7 @@ package foreignfoes;
 
 import foreignfoes.entity.AnimatedMonster;
 import foreignfoes.entity.AnimatedMonster.Attack;
+import foreignfoes.entity.Cacodemon;
 import foreignfoes.entity.Cinderspine;
 import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.MossbackLizard;
@@ -58,6 +59,8 @@ public final class ForeignFoes {
                     new Attack("attack_pounce", 13, 28),
                     new Attack("attack_claw_rake", 9, 28),
                     new Attack("attack_tail_sweep", 14, 31));
+    public static final RegistryObject<EntityType<Cacodemon>> CACODEMON =
+            registerEntity(Cacodemon.ID, Cacodemon::new, MobCategory.MONSTER, 1.65F, 2.25F);
 
     private static final RegistryObject<Item> THORNBACK_SERPENT_EGG = registerEgg(THORNBACK_SERPENT, 0x48553D, 0xC18144);
     private static final RegistryObject<Item> MOSSBACK_LIZARD_EGG = registerEgg(MOSSBACK_LIZARD, 0x496134, 0xB4C478);
@@ -67,6 +70,7 @@ public final class ForeignFoes {
     private static final RegistryObject<Item> DUSKBELL_EGG = registerEgg(DUSKBELL, 0x20435A, 0xECB85E);
     private static final RegistryObject<Item> CINDERSPINE_EGG = registerEgg(CINDERSPINE, 0x342D48, 0xFF6816);
     private static final RegistryObject<Item> LEAPER_EGG = registerEgg(LEAPER, 0x684244, 0x9E7062);
+    private static final RegistryObject<Item> CACODEMON_EGG = registerEgg(CACODEMON, 0x801B2B, 0x92DE3A);
 
     static {
         CREATIVE_TABS.register("creatures", () -> CreativeModeTab.builder()
@@ -81,6 +85,7 @@ public final class ForeignFoes {
                     output.accept(DUSKBELL_EGG.get());
                     output.accept(CINDERSPINE_EGG.get());
                     output.accept(LEAPER_EGG.get());
+                    output.accept(CACODEMON_EGG.get());
                 })
                 .build());
     }
@@ -122,6 +127,7 @@ public final class ForeignFoes {
         event.put(DUSKBELL.get(), Duskbell.createAttributes().build());
         event.put(CINDERSPINE.get(), Cinderspine.createAttributes().build());
         event.put(LEAPER.get(), monsterAttributes);
+        event.put(CACODEMON.get(), Cacodemon.createAttributes().build());
         event.put(MOSSBACK_LIZARD.get(), MossbackLizard.createAttributes().build());
     }
 }

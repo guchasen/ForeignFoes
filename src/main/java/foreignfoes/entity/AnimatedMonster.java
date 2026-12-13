@@ -25,7 +25,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class AnimatedMonster extends Monster implements GeoEntity {
-    private static final String ATTACK_CONTROLLER = "attack";
+    protected static final String ATTACK_CONTROLLER = "attack";
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final String animationPrefix;

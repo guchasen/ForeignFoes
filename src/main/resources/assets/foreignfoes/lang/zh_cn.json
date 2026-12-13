@@ -5,6 +5,7 @@
   "entity.foreignfoes.oborogarasu": "胧鸦",
   "entity.foreignfoes.shoulder_reaper": "肩镰收割者",
   "entity.foreignfoes.duskbell": "暮钟祭主",
+  "entity.foreignfoes.cacodemon": "独眼魔",
   "entity.foreignfoes.leaper": "跃袭兽",
   "entity.foreignfoes.cinderspine": "熔脊帝蝎",
   "item.foreignfoes.cinderspine_spawn_egg": "熔脊帝蝎刷怪蛋",
@@ -19,6 +20,7 @@
   "item.foreignfoes.oborogarasu_spawn_egg": "胧鸦刷怪蛋",
   "item.foreignfoes.shoulder_reaper_spawn_egg": "肩镰收割者刷怪蛋",
   "item.foreignfoes.duskbell_spawn_egg": "暮钟祭主刷怪蛋",
+  "item.foreignfoes.cacodemon_spawn_egg": "独眼魔刷怪蛋",
   "item.foreignfoes.leaper_spawn_egg": "跃袭兽刷怪蛋",
   "itemGroup.foreignfoes.creatures": "Foreign Foes"
 }

@@ -1,6 +1,7 @@
 package foreignfoes.client;
 
 import foreignfoes.ForeignFoes;
+import foreignfoes.entity.Cacodemon;
 import foreignfoes.entity.Cinderspine;
 import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.ShoulderReaper;
@@ -36,6 +37,7 @@ public final class CreatureRenderers {
         event.registerEntityRenderer(ForeignFoes.DUSKBELL.get(), DuskbellRenderer::new);
         event.registerEntityRenderer(ForeignFoes.CINDERSPINE.get(), CinderspineRenderer::new);
         register(event, ForeignFoes.LEAPER, 0.7F);
+        event.registerEntityRenderer(ForeignFoes.CACODEMON.get(), CacodemonRenderer::new);
     }
 
     private static <T extends Mob & GeoEntity> void register(EntityRenderersEvent.RegisterRenderers event,
@@ -48,6 +50,14 @@ public final class CreatureRenderers {
         private CreatureRenderer(EntityRendererProvider.Context context, GeoModel<T> model, float shadowRadius) {
             super(context, model);
             this.shadowRadius = shadowRadius;
+        }
+    }
+
+    private static final class CacodemonRenderer extends GeoEntityRenderer<Cacodemon> {
+        private CacodemonRenderer(EntityRendererProvider.Context context) {
+            super(context, new DefaultedEntityGeoModel<>(ForeignFoes.CACODEMON.getId()));
+            shadowRadius = 0.8F;
+            addRenderLayer(new AutoGlowingGeoLayer<>(this));
         }
     }
 
