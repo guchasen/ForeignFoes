@@ -18,6 +18,8 @@
   "item.foreignfoes.cinder_heart.use": "右键解除中毒和燃烧，获得 %s 秒抗火",
   "item.foreignfoes.dream_brooch": "梦翼胸针",
   "item.foreignfoes.dream_brooch.use": "右键向前腾跃，获得 %s 秒缓降",
+  "item.foreignfoes.wind_knot": "流风结",
+  "item.foreignfoes.wind_knot.use": "右键向前突进，获得 %s 秒速度 II",
   "item.foreignfoes.relic.cooldown": "可重复使用 · 冷却 %s 秒",
   "entity.foreignfoes.thornback_serpent": "棘背蛇",
   "entity.foreignfoes.mossback_lizard": "苔背蜥蜴",

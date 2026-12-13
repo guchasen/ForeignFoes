@@ -37,7 +37,8 @@ public final class ConvergenceSealItem extends Item {
     public enum Target {
         BELL(ForeignFoes.DUSKBELL, ChatFormatting.AQUA),
         SCORPION(ForeignFoes.CINDERSPINE, ChatFormatting.GOLD),
-        MOTH(ForeignFoes.DREAMREAVER, ChatFormatting.LIGHT_PURPLE);
+        MOTH(ForeignFoes.DREAMREAVER, ChatFormatting.LIGHT_PURPLE),
+        SOUL(ForeignFoes.SOUL, ChatFormatting.RED);
 
         final Supplier<? extends EntityType<? extends CastingBoss>> type;
         final ChatFormatting color;

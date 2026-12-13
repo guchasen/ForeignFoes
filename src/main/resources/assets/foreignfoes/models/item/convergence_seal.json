@@ -551,15 +551,21 @@
   "overrides": [
     {
       "predicate": {
-        "foreignfoes:seal_target": 0.5
+        "foreignfoes:seal_target": 0.25
       },
       "model": "foreignfoes:item/convergence_seal_scorpion"
     },
     {
       "predicate": {
-        "foreignfoes:seal_target": 1
+        "foreignfoes:seal_target": 0.5
       },
       "model": "foreignfoes:item/convergence_seal_moth"
+    },
+    {
+      "predicate": {
+        "foreignfoes:seal_target": 0.75
+      },
+      "model": "foreignfoes:item/convergence_seal_soul"
     }
   ]
 }

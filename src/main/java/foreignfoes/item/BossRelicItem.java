@@ -22,7 +22,8 @@ public final class BossRelicItem extends Item {
     public enum Power {
         RESONANCE(8, 35, SoundEvents.BELL_RESONATE),
         CARAPACE(25, 45, SoundEvents.FIRE_EXTINGUISH),
-        ASCENT(7, 24, SoundEvents.PHANTOM_FLAP);
+        ASCENT(7, 24, SoundEvents.PHANTOM_FLAP),
+        WINDSTEP(6, 20, SoundEvents.PLAYER_ATTACK_SWEEP);
 
         final int seconds;
         final int cooldown;
@@ -60,6 +61,12 @@ public final class BossRelicItem extends Item {
                     player.removeEffect(MobEffects.POISON);
                     player.clearFire();
                     player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, duration));
+                }
+                case WINDSTEP -> {
+                    Vec3 step = Vec3.directionFromRotation(0, player.getYRot()).scale(1.55);
+                    player.setDeltaMovement(step.x, player.onGround() ? 0.14 : player.getDeltaMovement().y, step.z);
+                    player.hurtMarked = true;
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration, 1));
                 }
                 case ASCENT -> {
                     player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, duration));

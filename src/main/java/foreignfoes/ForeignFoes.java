@@ -96,6 +96,8 @@ public final class ForeignFoes {
             ITEMS.register("cinder_heart", () -> new BossRelicItem(BossRelicItem.Power.CARAPACE));
     private static final RegistryObject<Item> DREAM_BROOCH =
             ITEMS.register("dream_brooch", () -> new BossRelicItem(BossRelicItem.Power.ASCENT));
+    private static final RegistryObject<Item> WIND_KNOT =
+            ITEMS.register("wind_knot", () -> new BossRelicItem(BossRelicItem.Power.WINDSTEP));
 
     static {
         CREATIVE_TABS.register("creatures", () -> CreativeModeTab.builder()
@@ -117,6 +119,7 @@ public final class ForeignFoes {
                     output.accept(ECHO_BELL.get());
                     output.accept(CINDER_HEART.get());
                     output.accept(DREAM_BROOCH.get());
+                    output.accept(WIND_KNOT.get());
                 })
                 .build());
     }

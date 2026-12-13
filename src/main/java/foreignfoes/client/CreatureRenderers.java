@@ -42,7 +42,7 @@ public final class CreatureRenderers {
     public static void setupItems(FMLClientSetupEvent event) {
         event.enqueueWork(() -> ItemProperties.register(ForeignFoes.CONVERGENCE_SEAL.get(),
                 ResourceLocation.fromNamespaceAndPath(ForeignFoes.MOD_ID, "seal_target"),
-                (stack, level, owner, seed) -> ConvergenceSealItem.target(stack).ordinal() * 0.5F));
+                (stack, level, owner, seed) -> ConvergenceSealItem.target(stack).ordinal() * 0.25F));
     }
 
     @SubscribeEvent

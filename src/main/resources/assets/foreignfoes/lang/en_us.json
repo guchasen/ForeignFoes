@@ -18,6 +18,8 @@
   "item.foreignfoes.cinder_heart.use": "Use to cure poison, extinguish flames and gain Fire Resistance for %s seconds.",
   "item.foreignfoes.dream_brooch": "Dreamwing Brooch",
   "item.foreignfoes.dream_brooch.use": "Use to leap forward and gain Slow Falling for %s seconds.",
+  "item.foreignfoes.wind_knot": "Wind Knot",
+  "item.foreignfoes.wind_knot.use": "Use to dash forward and gain Speed II for %s seconds.",
   "item.foreignfoes.relic.cooldown": "Reusable · %ss cooldown",
   "entity.foreignfoes.thornback_serpent": "Thornback Serpent",
   "entity.foreignfoes.mossback_lizard": "Mossback Lizard",
