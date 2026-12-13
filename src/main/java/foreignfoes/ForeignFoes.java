@@ -2,6 +2,7 @@ package foreignfoes;
 
 import foreignfoes.entity.AnimatedMonster;
 import foreignfoes.entity.AnimatedMonster.Attack;
+import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.MossbackLizard;
 import foreignfoes.entity.ShoulderReaper;
 import foreignfoes.entity.ThornbackSerpent;
@@ -47,12 +48,15 @@ public final class ForeignFoes {
                     new Attack("attack_leap_slash", 12, 25));
     public static final RegistryObject<EntityType<ShoulderReaper>> SHOULDER_REAPER =
             registerEntity(ShoulderReaper.ID, ShoulderReaper::new, MobCategory.MONSTER, 1.0F, 1.95F);
+    public static final RegistryObject<EntityType<Duskbell>> DUSKBELL =
+            registerEntity(Duskbell.ID, Duskbell::new, MobCategory.MONSTER, 2.5F, 4.25F);
 
     private static final RegistryObject<Item> THORNBACK_SERPENT_EGG = registerEgg(THORNBACK_SERPENT, 0x48553D, 0xC18144);
     private static final RegistryObject<Item> MOSSBACK_LIZARD_EGG = registerEgg(MOSSBACK_LIZARD, 0x496134, 0xB4C478);
     private static final RegistryObject<Item> HITOTSUME_KASA_EGG = registerEgg(HITOTSUME_KASA, 0xA98750, 0xD2C9A2);
     private static final RegistryObject<Item> OBOROGARASU_EGG = registerEgg(OBOROGARASU, 0x302A49, 0x6B8BBA);
     private static final RegistryObject<Item> SHOULDER_REAPER_EGG = registerEgg(SHOULDER_REAPER, 0x512A2D, 0xCC8B55);
+    private static final RegistryObject<Item> DUSKBELL_EGG = registerEgg(DUSKBELL, 0x20435A, 0xECB85E);
 
     static {
         CREATIVE_TABS.register("creatures", () -> CreativeModeTab.builder()
@@ -64,6 +68,7 @@ public final class ForeignFoes {
                     output.accept(HITOTSUME_KASA_EGG.get());
                     output.accept(OBOROGARASU_EGG.get());
                     output.accept(SHOULDER_REAPER_EGG.get());
+                    output.accept(DUSKBELL_EGG.get());
                 })
                 .build());
     }
@@ -102,6 +107,7 @@ public final class ForeignFoes {
         event.put(HITOTSUME_KASA.get(), monsterAttributes);
         event.put(OBOROGARASU.get(), monsterAttributes);
         event.put(SHOULDER_REAPER.get(), monsterAttributes);
+        event.put(DUSKBELL.get(), Duskbell.createAttributes().build());
         event.put(MOSSBACK_LIZARD.get(), MossbackLizard.createAttributes().build());
     }
 }

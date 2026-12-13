@@ -1,8 +1,10 @@
 package foreignfoes.client;
 
 import foreignfoes.ForeignFoes;
+import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.ShoulderReaper;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraftforge.api.distmarker.Dist;
@@ -15,6 +17,7 @@ import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 @Mod.EventBusSubscriber(modid = ForeignFoes.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CreatureRenderers {
@@ -29,6 +32,7 @@ public final class CreatureRenderers {
         register(event, ForeignFoes.OBOROGARASU, 0.45F);
         event.registerEntityRenderer(ForeignFoes.SHOULDER_REAPER.get(),
                 context -> new CreatureRenderer<>(context, new ShoulderReaperModel(), 0.5F));
+        event.registerEntityRenderer(ForeignFoes.DUSKBELL.get(), DuskbellRenderer::new);
     }
 
     private static <T extends Mob & GeoEntity> void register(EntityRenderersEvent.RegisterRenderers event,
@@ -41,6 +45,33 @@ public final class CreatureRenderers {
         private CreatureRenderer(EntityRendererProvider.Context context, GeoModel<T> model, float shadowRadius) {
             super(context, model);
             this.shadowRadius = shadowRadius;
+        }
+    }
+
+    private static final class DuskbellRenderer extends GeoEntityRenderer<Duskbell> {
+        private DuskbellRenderer(EntityRendererProvider.Context context) {
+            super(context, new DuskbellModel());
+            shadowRadius = 1.25F;
+            addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        }
+
+        @Override
+        protected float getDeathMaxRotation(Duskbell boss) {
+            return 0;
+        }
+    }
+
+    private static final class DuskbellModel extends DefaultedEntityGeoModel<Duskbell> {
+        private final ResourceLocation emberTexture = buildFormattedTexturePath(
+                ForeignFoes.DUSKBELL.getId().withSuffix("_ember"));
+
+        private DuskbellModel() {
+            super(ForeignFoes.DUSKBELL.getId());
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(Duskbell boss) {
+            return boss.isAwakened() ? emberTexture : super.getTextureResource(boss);
         }
     }
 
