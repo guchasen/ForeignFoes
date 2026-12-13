@@ -1,11 +1,16 @@
 package foreignfoes.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import foreignfoes.ForeignFoes;
+import foreignfoes.client.effect.BossEffects;
 import foreignfoes.entity.Cacodemon;
 import foreignfoes.entity.Cinderspine;
 import foreignfoes.entity.Dreamreaver;
 import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.ShoulderReaper;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -16,6 +21,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.RegistryObject;
 import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.GeoModel;
@@ -60,6 +66,17 @@ public final class CreatureRenderers {
             super(context, new DreamreaverModel());
             shadowRadius = 1.2F;
             addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        }
+
+        @Override
+        public void renderRecursively(PoseStack pose, Dreamreaver boss, GeoBone bone, RenderType type,
+                                      MultiBufferSource buffers, VertexConsumer vertices, boolean repeat, float partial,
+                                      int light, int overlay, float red, float green, float blue, float alpha) {
+            var tip = repeat ? null : BossEffects.tipOffset(boss.action(), bone.getName());
+            if (tip != null) bone.setTrackingMatrices(true);
+            super.renderRecursively(pose, boss, bone, type, buffers, vertices, repeat, partial,
+                    light, overlay, red, green, blue, alpha);
+            if (tip != null) BossEffects.sample(boss, bone, tip, partial);
         }
 
         @Override

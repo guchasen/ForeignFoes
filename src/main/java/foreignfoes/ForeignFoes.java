@@ -20,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -96,6 +97,7 @@ public final class ForeignFoes {
     }
 
     public ForeignFoes(FMLJavaModLoadingContext context) {
+        context.registerConfig(ModConfig.Type.CLIENT, EffectConfig.SPEC);
         var modEventBus = context.getModEventBus();
         ENTITY_TYPES.register(modEventBus);
         ITEMS.register(modEventBus);

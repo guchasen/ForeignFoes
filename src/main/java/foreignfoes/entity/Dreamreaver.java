@@ -1,6 +1,5 @@
 package foreignfoes.entity;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -45,25 +44,37 @@ public final class Dreamreaver extends Monster implements GeoEntity {
             SynchedEntityData.defineId(Dreamreaver.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ACTION =
             SynchedEntityData.defineId(Dreamreaver.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<CompoundTag> CAST =
+            SynchedEntityData.defineId(Dreamreaver.class, EntityDataSerializers.COMPOUND_TAG);
 
-    enum Action {
+    public enum Action {
         NONE("idle_0", 0, 0),
-        EMERGE("emerge", 44, 0), INVERT("invert", 48, 0),
-        LASH("lash", 28, 5), GAZE("gaze", 34, 24), SEEDS("seeds", 54, 24),
-        SQUALL("squall", 34, 9), PRISM("prism", 38, 24), POLLEN("pollen", 54, 24),
-        FEAST("feast", 46, 10), CROSS("cross", 50, 24), RIPPLES("ripples", 54, 12);
+        EMERGE("emerge", 44, 0, 18), INVERT("invert", 48, 0, 18),
+        LASH("lash", 28, 5, 15), GAZE("gaze", 34, 24, 19), SEEDS("seeds", 54, 24, 18, 30, 42),
+        SQUALL("squall", 34, 9, 18), PRISM("prism", 38, 24, 21), POLLEN("pollen", 54, 24, 18, 33, 48),
+        FEAST("feast", 46, 10, 30), CROSS("cross", 50, 24, 22, 38), RIPPLES("ripples", 54, 12, 18, 30, 42);
 
         final RawAnimation clip;
-        final int duration;
-        final int reach;
+        public final int duration;
+        public final int reach;
+        private final int[] impacts;
 
-        Action(String name, int duration, int reach) {
+        Action(String name, int duration, int reach, int... impacts) {
             this.clip = RawAnimation.begin().thenPlayAndHold(PREFIX + name);
             this.duration = duration;
             this.reach = reach;
+            this.impacts = impacts;
         }
 
-        boolean transforming() {
+        public int impact(int wave) {
+            return impacts[wave];
+        }
+
+        public int waves() {
+            return impacts.length;
+        }
+
+        public boolean transforming() {
             return this == EMERGE || this == INVERT;
         }
     }
@@ -100,6 +111,7 @@ public final class Dreamreaver extends Monster implements GeoEntity {
     private final ServerBossEvent bar = new ServerBossEvent(getDisplayName(),
             Form.CHRYSALIS.color, BossEvent.BossBarOverlay.PROGRESS);
     private final DreamreaverCombat combat = new DreamreaverCombat(this);
+    private DreamreaverCast cast;
     private int actionTick;
     private int nextAttack;
     private int cooldown;
@@ -134,14 +146,24 @@ public final class Dreamreaver extends Monster implements GeoEntity {
         super.defineSynchedData();
         entityData.define(FORM, 0);
         entityData.define(ACTION, 0);
+        entityData.define(CAST, new CompoundTag());
     }
 
     public Form form() {
         return FORMS[entityData.get(FORM)];
     }
 
-    private Action action() {
+    public Action action() {
         return ACTIONS[entityData.get(ACTION)];
+    }
+
+    public DreamreaverCast cast() {
+        return cast;
+    }
+
+    void syncCast(DreamreaverCast next) {
+        cast = next;
+        entityData.set(CAST, next.encode());
     }
 
     public boolean shows(Form form) {
@@ -161,6 +183,7 @@ public final class Dreamreaver extends Monster implements GeoEntity {
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (FORM.equals(key)) refreshDimensions();
+        if (CAST.equals(key) && level().isClientSide) cast = DreamreaverCast.decode(entityData.get(CAST));
     }
 
     @Override
@@ -246,6 +269,9 @@ public final class Dreamreaver extends Monster implements GeoEntity {
         setDeltaMovement(0, getDeltaMovement().y, 0);
         actionTick = 0;
         entityData.set(ACTION, next.ordinal());
+        if (next.transforming()) {
+            syncCast(new DreamreaverCast(position(), position(), getYRot(), level().getGameTime()));
+        }
     }
 
     @Override
@@ -258,7 +284,7 @@ public final class Dreamreaver extends Monster implements GeoEntity {
         if (active != Action.NONE) {
             actionTick++;
             if (active.transforming()) {
-                tickTransformation((ServerLevel) level());
+                if (actionTick == active.impact(0)) playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 2, 0.6F);
             } else {
                 combat.tick((ServerLevel) level(), active, actionTick);
             }
@@ -305,14 +331,6 @@ public final class Dreamreaver extends Monster implements GeoEntity {
         } else if (tickCount % 10 == 0) {
             getNavigation().moveTo(target, form() == Form.IMAGO ? 1.35 : 1);
         }
-    }
-
-    private void tickTransformation(ServerLevel level) {
-        if (actionTick == 18) {
-            playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 2, 0.6F);
-            level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.6), getZ(), 70, 1, 1.4, 1, 0.17);
-        }
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY(0.6), getZ(), 10, 1.6, 2, 1.6, 0.08);
     }
 
     @Override
