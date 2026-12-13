@@ -1,10 +1,10 @@
 # Foreign Foes
 
-> Seven naturally spawning creatures and three mechanical bosses. Every attack is telegraphed, every victory rewarded.
+> Three mechanical bosses and seven naturally spawning creatures. Every attack is telegraphed, every victory rewarded.
 
 ![fig01 – The three bosses together](images/fig01.png)
 
-**Foreign Foes** is a Minecraft 1.20.1 Forge mod that adds creatures with their own biomes, skeletal animations and readable attack patterns: hunters in the forest, reapers in lush caves, leapers in the desert, and three giant bosses you have to outmaneuver rather than out-stat.
+**Foreign Foes** is a Minecraft 1.20.1 Forge mod that adds creatures with their own biomes, skeletal animations and readable attack patterns — especially three giant bosses you have to outmaneuver rather than out-stat.
 
 ## Mod info
 
@@ -24,29 +24,15 @@
 2. Put Foreign Foes and GeckoLib 4.8.6 into the `mods` folder.
 3. Launch the game. In multiplayer, install the same mod versions on both sides.
 
-## Naturally spawning creatures
+## Bosses
 
-![fig02 – The seven naturally spawning creatures](images/fig02.png)
+All three bosses have their own boss bar and full ground telegraphs. They never spawn naturally; summon them with the **Convergence Seal**.
 
-| Creature | Biomes | Weight | Group size |
-| --- | --- | ---: | ---: |
-| Mossback Lizard | Forest, Flower Forest, Jungle, Sparse Jungle, Bamboo Jungle | 8 | 2–4 |
-| Thornback Serpent | Swamp, Mangrove Swamp, Jungle, Bamboo Jungle | 24 | 1–2 |
-| Hitotsume Kasa | Cherry Grove, Bamboo Jungle, Birch Forest, Old Growth Birch Forest | 14 | 1 |
-| Oborogarasu | Dark Forest, Taiga, Old Growth Pine Taiga, Old Growth Spruce Taiga | 18 | 1–2 |
-| Shoulder Reaper | Lush Caves, Badlands, Wooded Badlands, Eroded Badlands | 12 | 1 |
-| Leaper | Desert, Savanna, Savanna Plateau, Windswept Savanna | 26 | 1–2 |
-| Cacodemon | Nether Wastes, Soul Sand Valley | 4 | 1 |
+### Convergence Seal
 
-Mossback Lizards use vanilla animal spawn rules (grass blocks, light level 9 or higher). The rest follow monster spawn rules and never spawn on Peaceful. Cacodemons begin on the ground and take flight. Every creature has its own model, textures and animated idle, walk, run and attack cycles; hit timing follows the animation.
+![fig02 – Holding the seal, with the current target shown above the hotbar](images/fig02.png)
 
-Spawn data can be overridden via data packs at `data/foreignfoes/forge/biome_modifier/<creature_id>.json`.
-
-## Convergence Seal
-
-![fig03 – Holding the seal, with the current target shown above the hotbar](images/fig03.png)
-
-The three bosses do not spawn naturally. Once you obtain an Eye of Ender, the recipe book unlocks the **Convergence Seal**:
+Once you obtain an Eye of Ender, the recipe book unlocks the seal:
 
 | | | |
 | --- | --- | --- |
@@ -58,11 +44,9 @@ The three bosses do not spawn naturally. Once you obtain an Eye of Ender, the re
 - **Right-click the top face of a solid block**: summon. Leave at least a 5×5 dry area with 6 blocks of headroom, away from other mobs.
 - Summoning is disabled on Peaceful. Survival mode consumes one seal only on success; Creative does not.
 
-## Bosses
-
 ### Duskbell
 
-![fig04 – Twin bells raised, with a 3–8 block ring telegraphed on the ground](images/fig04.png)
+![fig03 – Twin bells raised, with a 3–8 block ring telegraphed on the ground](images/fig03.png)
 
 **500 health, 10 armor.** Every move is built around the bell dials, with a clear rhythm between telegraph and impact.
 
@@ -74,13 +58,13 @@ The three bosses do not spawn naturally. Once you obtain an Eye of Ender, the re
 
 A strike lands when the pale ripple on the dial reaches the rim. For ranged marks, the pillar erupts when the bell shadow lands.
 
-![fig05 – Orange bellfire after half health, and the white starlight after the final peal](images/fig05.png)
+![fig04 – Orange bellfire after half health, and the white starlight after the final peal](images/fig04.png)
 
 Below half health the cyan bellfire turns orange: the twin-bell peal follows up on the inner ring 0.8 seconds later, and ranged marks re-lock once. After the final peal a white starlight appears on its chest — Duskbell then takes 50% more damage. That is your window.
 
 ### Cinderspine
 
-![fig06 – Claw telegraph and part durability above the hotbar](images/fig06.png)
+![fig05 – Claw telegraph and part durability above the hotbar](images/fig05.png)
 
 **600 health, 12 armor.** About 9 blocks wide with the legs spread and 6 blocks tall at the stinger; fight it in the open.
 
@@ -97,7 +81,7 @@ Orange circles mark claw and bite ranges; the green tri-lobe mark is where venom
 
 ### Dreamreaver
 
-![fig07 – Six-Eyed Moth form with three rays and spore bursts](images/fig07.png)
+![fig06 – Six-Eyed Moth form with three rays and spore bursts](images/fig06.png)
 
 Wingspan about 11 blocks; aim for the central body, as the wings and outer bone hooks have no hitbox.
 
@@ -111,7 +95,7 @@ Wingspan about 11 blocks; aim for the central body, as the wings and outer bone 
 
 **Effects**: telegraph edges mark the hit area and a pale arc fills as the strike charges. After a dreamseed retargets, the previous mark keeps a brief afterglow. Shockwaves only hit the currently lit band. The moth's three beams show aim lines before the pillars appear. The rotating rings during transformations deal no damage.
 
-## Boss relics
+### Boss relics
 
 With mob loot enabled, each boss drops a matching relic. Relics are reusable; cooldowns are tracked per player and per relic type, so swapping to another copy does not skip them.
 
@@ -121,7 +105,25 @@ With mob loot enabled, each boss drops a matching relic. Relics are reusable; co
 | Cinder Heart | Cinderspine | Cure poison and fire, Fire Resistance for 25s | 45s |
 | Dreamwing Brooch | Dreamreaver | Leap forward, Slow Falling for 7s | 24s |
 
-![fig08 – Using a relic, with the cooldown above the hotbar](images/fig08.png)
+![fig07 – Using a relic, with the cooldown above the hotbar](images/fig07.png)
+
+## Naturally spawning creatures
+
+![fig08 – The seven naturally spawning creatures](images/fig08.png)
+
+| Creature | Biomes | Weight | Group size |
+| --- | --- | ---: | ---: |
+| Mossback Lizard | Forest, Flower Forest, Jungle, Sparse Jungle, Bamboo Jungle | 8 | 2–4 |
+| Thornback Serpent | Swamp, Mangrove Swamp, Jungle, Bamboo Jungle | 24 | 1–2 |
+| Hitotsume Kasa | Cherry Grove, Bamboo Jungle, Birch Forest, Old Growth Birch Forest | 14 | 1 |
+| Oborogarasu | Dark Forest, Taiga, Old Growth Pine Taiga, Old Growth Spruce Taiga | 18 | 1–2 |
+| Shoulder Reaper | Lush Caves, Badlands, Wooded Badlands, Eroded Badlands | 12 | 1 |
+| Leaper | Desert, Savanna, Savanna Plateau, Windswept Savanna | 26 | 1–2 |
+| Cacodemon | Nether Wastes, Soul Sand Valley | 4 | 1 |
+
+Mossback Lizards use vanilla animal spawn rules (grass blocks, light level 9 or higher). The rest follow monster spawn rules and never spawn on Peaceful. Cacodemons begin on the ground and take flight. Every creature has its own model, textures and animated idle, walk, run and attack cycles; hit timing follows the animation.
+
+Spawn data can be overridden via data packs at `data/foreignfoes/forge/biome_modifier/<creature_id>.json`.
 
 ## Effects and performance
 
