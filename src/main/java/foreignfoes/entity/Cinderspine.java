@@ -2,7 +2,6 @@ package foreignfoes.entity;
 
 import java.util.HashSet;
 import java.util.Set;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -25,7 +24,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -39,7 +37,7 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public final class Cinderspine extends Monster implements GeoEntity {
+public final class Cinderspine extends CastingBoss implements GeoEntity {
     public static final String ID = "cinderspine";
     private static final String PREFIX = "animation." + ID + ".";
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop(PREFIX + "idle");
@@ -56,25 +54,36 @@ public final class Cinderspine extends Monster implements GeoEntity {
             SynchedEntityData.defineId(Cinderspine.class, EntityDataSerializers.FLOAT);
     private static final int CLAW_HP = 70;
     private static final int STINGER_HP = 55;
-    private static final double CRUSH_RADIUS = 2.65;
-    private static final double VENOM_RADIUS = 2.8;
+    public static final double CRUSH_RADIUS = 2.65;
+    public static final double VENOM_RADIUS = 2.8;
+    public static final double BITE_RADIUS = 1.95;
+    public static final double RUSH_RADIUS = 2.35;
+    public static final double RUSH_SPEED = 0.72;
+    public static final int RUSH_END = 30;
+    public static final int VENOM_LAUNCH = 18;
 
-    private enum Action {
-        NONE("idle", 0),
-        LEFT_CRUSH("crush_left", 36),
-        RIGHT_CRUSH("crush_right", 36),
-        VENOM("venom", 40),
-        BITE("bite", 26),
-        RUSH("rush", 44),
-        STAGGER("stagger", 34);
+    public enum Action implements TimedAction {
+        NONE("idle", 0, 0),
+        LEFT_CRUSH("crush_left", 36, 20),
+        RIGHT_CRUSH("crush_right", 36, 20),
+        VENOM("venom", 40, 28),
+        BITE("bite", 26, 11),
+        RUSH("rush", 44, 16),
+        STAGGER("stagger", 34, 0);
 
         final RawAnimation animation;
         final int duration;
+        final int impact;
 
-        Action(String clip, int duration) {
+        Action(String clip, int duration, int impact) {
             this.animation = RawAnimation.begin().thenPlayAndHold(PREFIX + clip);
             this.duration = duration;
+            this.impact = impact;
         }
+
+        public int duration() { return duration; }
+        public int waves() { return this == NONE ? 0 : 1; }
+        public int impact(int wave) { return impact; }
     }
 
     private static final Action[] ACTIONS = Action.values();
@@ -94,7 +103,6 @@ public final class Cinderspine extends Monster implements GeoEntity {
     private int rushCooldown;
     private boolean preferRight;
     private boolean lastWasCrush;
-    private Vec3 mark;
 
     public Cinderspine(EntityType<? extends Cinderspine> type, Level level) {
         super(type, level);
@@ -160,7 +168,10 @@ public final class Cinderspine extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide && action() != Action.NONE) actionTick++;
+        if (level().isClientSide && action() != Action.NONE && cast() != null) {
+            // Use the same clock as the trails, including when tracking starts mid-attack.
+            actionTick = Mth.clamp((int) (level().getGameTime() - cast().start()), 0, action().duration);
+        }
         yBodyRot = getYRot();
         updateParts();
     }
@@ -233,7 +244,8 @@ public final class Cinderspine extends Monster implements GeoEntity {
         return false;
     }
 
-    private Action action() {
+    @Override
+    public Action action() {
         return ACTIONS[entityData.get(ACTION)];
     }
 
@@ -244,6 +256,11 @@ public final class Cinderspine extends Monster implements GeoEntity {
     }
 
     private void begin(Action action) {
+        begin(action, position());
+    }
+
+    private void begin(Action action, Vec3 mark) {
+        startCast(mark);
         getNavigation().stop();
         setDeltaMovement(0, getDeltaMovement().y, 0);
         actionTick = 0;
@@ -256,11 +273,8 @@ public final class Cinderspine extends Monster implements GeoEntity {
     }
 
     void breakPart(CinderspinePart part, Component name) {
-        begin(Action.STAGGER);
+        begin(Action.STAGGER, part.getBoundingBox().getCenter());
         playSound(SoundEvents.ANVIL_BREAK, 2, 0.65F);
-        var level = (ServerLevel) level();
-        level.sendParticles(ParticleTypes.LAVA, part.getX(), part.getY(0.5), part.getZ(), 24, 0.65, 0.5, 0.65, 0.1);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, part.getX(), part.getY(0.5), part.getZ(), 30, 0.6, 0.4, 0.6, 0.05);
         for (ServerPlayer player : bar.getPlayers()) {
             player.displayClientMessage(Component.translatable("message.foreignfoes.part_broken", name), true);
         }
@@ -314,8 +328,7 @@ public final class Cinderspine extends Monster implements GeoEntity {
             } else if (bite) {
                 begin(Action.BITE);
             } else if (venom) {
-                mark = target.position();
-                begin(Action.VENOM);
+                begin(Action.VENOM, target.position());
                 venomCooldown = 115;
             } else {
                 begin(Action.RUSH);
@@ -330,59 +343,56 @@ public final class Cinderspine extends Monster implements GeoEntity {
         }
     }
 
-    private void tickAction(ServerLevel level) {
-        actionTick++;
-        switch (action()) {
+    public CinderspinePart stinger() {
+        return stinger;
+    }
+
+    public CinderspinePart crushingClaw() {
+        return action() == Action.LEFT_CRUSH ? left : right;
+    }
+
+    // Melee hitboxes follow the body. Venom and broken armor remain fixed in world space.
+    public Vec3 attackCenter(Vec3 body) {
+        Vec3 forward = Vec3.directionFromRotation(0, getYRot());
+        return switch (action()) {
             case LEFT_CRUSH, RIGHT_CRUSH -> {
                 double side = action() == Action.LEFT_CRUSH ? -1.55 : 1.55;
-                Vec3 center = local(side, 0, 4.15);
-                if (actionTick < 20 && actionTick % 4 == 1) warn(level, center, CRUSH_RADIUS);
-                if (actionTick == 20) impact(level, center, CRUSH_RADIUS, 1.25F, 1.15);
+                yield body.add(forward.scale(4.15)).add(-forward.z * side, 0, forward.x * side);
+            }
+            case BITE -> body.add(forward.scale(3));
+            case RUSH -> body.add(forward.scale(2.6));
+            case VENOM, STAGGER -> cast().mark();
+            default -> body;
+        };
+    }
+
+    private void tickAction(ServerLevel level) {
+        actionTick++;
+        int hit = action().impact;
+        switch (action()) {
+            case LEFT_CRUSH, RIGHT_CRUSH -> {
+                if (actionTick == hit) impact(level, attackCenter(position()), CRUSH_RADIUS, 1.25F, 1.15);
             }
             case BITE -> {
-                if (actionTick == 11) impact(level, local(0, 0, 3), 1.95, 1, 0.6);
+                if (actionTick == hit) impact(level, attackCenter(position()), BITE_RADIUS, 1, 0.6);
             }
             case VENOM -> {
-                if (actionTick < 28 && actionTick % 4 == 1) warn(level, mark, VENOM_RADIUS);
-                if (actionTick >= 18 && actionTick < 28) {
-                    double t = (actionTick - 18) / 10.0;
-                    Vec3 shot = stinger.getBoundingBox().getCenter().lerp(mark, t);
-                    level.sendParticles(ParticleTypes.SNEEZE, shot.x, shot.y + 7 * t * (1 - t), shot.z, 12,
-                            0.18, 0.18, 0.18, 0.02);
-                }
-                if (actionTick == 28) impact(level, mark, VENOM_RADIUS, 0.8F, 0.3);
+                if (actionTick == hit) impact(level, cast().mark(), VENOM_RADIUS, 0.8F, 0.3);
             }
             case RUSH -> {
-                if (actionTick < 16 && actionTick % 5 == 1) {
-                    for (int i = 3; i <= 13; i++) {
-                        Vec3 point = local(0, 0.2, i);
-                        level.sendParticles(ParticleTypes.FLAME, point.x, point.y, point.z, 2, 0.1, 0, 0.1, 0);
-                    }
-                }
-                if (actionTick >= 16 && actionTick < 30) {
-                    Vec3 motion = Vec3.directionFromRotation(0, getYRot()).scale(0.72);
+                if (actionTick >= hit && actionTick < RUSH_END) {
+                    Vec3 motion = Vec3.directionFromRotation(0, getYRot()).scale(RUSH_SPEED);
                     setDeltaMovement(motion.x, getDeltaMovement().y, motion.z);
-                    impact(level, local(0, 0, 2.6), 2.35, 1.15F, 1.6);
-                } else if (actionTick == 30) {
+                    impact(level, attackCenter(position()), RUSH_RADIUS, 1.15F, 1.6);
+                } else if (actionTick == RUSH_END) {
                     setDeltaMovement(0, getDeltaMovement().y, 0);
                 }
             }
-            case STAGGER -> level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 2.5, getZ(),
-                    2, 0.6, 0.15, 0.6, 0.02);
             default -> {}
         }
         if (actionTick >= action().duration) {
             entityData.set(ACTION, Action.NONE.ordinal());
             cooldown = 13;
-        }
-    }
-
-    private void warn(ServerLevel level, Vec3 center, double radius) {
-        for (int i = 0; i < 24; i++) {
-            double angle = i * Math.PI / 12;
-            level.sendParticles(action() == Action.VENOM ? ParticleTypes.SNEEZE : ParticleTypes.FLAME,
-                    center.x + radius * Math.cos(angle), center.y + 0.18, center.z + radius * Math.sin(angle),
-                    1, 0, 0, 0, 0);
         }
     }
 
@@ -392,8 +402,6 @@ public final class Cinderspine extends Monster implements GeoEntity {
         if (!rushing) {
             playSound(venom ? SoundEvents.SLIME_SQUISH : SoundEvents.GENERIC_EXPLODE, 1.6F, 0.85F);
         }
-        level.sendParticles(venom ? ParticleTypes.SNEEZE : ParticleTypes.POOF,
-                center.x, center.y + 0.3, center.z, rushing ? 4 : 32, 0.9, 0.35, 0.9, 0.08);
         AABB area = new AABB(center, center).inflate(radius, 2.5, radius);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, area)) {
             if (!(victim instanceof Player || victim == getTarget()) || isAlliedTo(victim) || !canAttack(victim)) continue;

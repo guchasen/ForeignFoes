@@ -3,10 +3,11 @@ package foreignfoes.client.effect;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import foreignfoes.EffectConfig;
 import foreignfoes.ForeignFoes;
-import foreignfoes.entity.Dreamreaver;
-import foreignfoes.entity.Dreamreaver.Action;
 import foreignfoes.entity.BossCast;
 import foreignfoes.entity.CastingBoss;
+import foreignfoes.entity.Cinderspine;
+import foreignfoes.entity.Dreamreaver;
+import foreignfoes.entity.Dreamreaver.Action;
 import foreignfoes.entity.Duskbell;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -115,6 +116,9 @@ public final class BossEffects {
                     var effects = new DuskbellEffects(mesh, bell, time, event.getPartialTick());
                     effects.draw();
                     accent = effects.accent;
+                } else if (boss instanceof Cinderspine scorpion) {
+                    new CinderspineEffects(mesh, scorpion, time, event.getPartialTick()).draw(history.left, history.right);
+                    continue;
                 } else continue;
                 history.left.draw(mesh, time, accent);
                 history.right.draw(mesh, time, accent);
@@ -143,6 +147,13 @@ public final class BossEffects {
             } else if (boss instanceof Duskbell bell) {
                 if (bell.action().toll()) center = boss.cast().mark();
                 if (action == Duskbell.Action.AWAKEN) power = 1.5;
+            } else if (boss instanceof Cinderspine scorpion) {
+                center = scorpion.attackCenter(scorpion.position());
+                power = switch (scorpion.action()) {
+                    case LEFT_CRUSH, RIGHT_CRUSH, STAGGER -> 1.6;
+                    case VENOM, BITE -> 0.62;
+                    default -> 1;
+                };
             }
             double time = age(boss, event.getPartialTick());
             for (int i = 0; i < action.waves(); i++) {
