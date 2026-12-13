@@ -154,6 +154,32 @@ final class EffectMesh {
         }
     }
 
+    // Fill in narrow strips so that the warning follows uneven ground across its whole width.
+    void warning(Vec3 p, double inner, double outer, double angle, double half, double charge,
+                 int fill, int edge, int highlight) {
+        double from = angle - half, to = angle + half;
+        int count = Mth.ceil(outer - inner);
+        for (int i = 0; i < count; i++) {
+            double width = (outer - inner) / count;
+            band(p, X, Z, inner + i * width, inner + (i + 1) * width, from, to,
+                    tint(fill, 0.15 + charge * 0.18), true);
+        }
+        band(p, X, Z, outer - 0.21, outer, from, to, tint(edge, 0.89), true);
+        band(p, X, Z, outer - 0.095, outer, from, to, tint(highlight, 1), true);
+        if (inner > 0) {
+            band(p, X, Z, inner, inner + 0.17, from, to, tint(edge, 0.88), true);
+            band(p, X, Z, inner, inner + 0.08, from, to, tint(highlight, 1), true);
+        }
+        if (half < Math.PI) {
+            for (int sign = -1; sign <= 1; sign += 2) {
+                Vec3 dir = radial(X, Z, angle + sign * half);
+                lane(p.add(dir.scale(inner)), p.add(dir.scale(outer)), 0.05, tint(highlight, 1));
+            }
+        }
+        double sweep = inner + (outer - inner) * charge;
+        band(p, X, Z, Math.max(inner, sweep - 0.085), sweep, from, to, tint(LIGHT, 0.96), true);
+    }
+
     void shockwave(Vec3 center, double radius, double height, double angle, double halfAngle,
                    int color, double alpha, double time) {
         int count = 16 + 12 * detail;

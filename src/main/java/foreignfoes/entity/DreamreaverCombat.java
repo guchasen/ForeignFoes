@@ -27,7 +27,7 @@ final class DreamreaverCombat {
     void prepare(Action action, LivingEntity target) {
         origin = boss.position();
         mark = target.position();
-        boss.syncCast(new DreamreaverCast(origin, mark, boss.getYRot(), boss.level().getGameTime()));
+        boss.startCast(mark);
         boss.playSound(switch (action) {
             case GAZE, PRISM -> SoundEvents.WARDEN_SONIC_CHARGE;
             case SQUALL, POLLEN -> SoundEvents.PHANTOM_FLAP;
@@ -87,8 +87,8 @@ final class DreamreaverCombat {
 
     private void rays(ServerLevel level, Action action) {
         boolean split = action == Action.PRISM;
-        Vec3 eye = boss.cast().eye(action);
-        Vec3[] directions = boss.cast().rays(action);
+        Vec3 eye = eye(boss.cast(), action);
+        Vec3[] directions = DreamreaverCast.rays(boss.cast(), action);
         boss.playSound(SoundEvents.WARDEN_SONIC_BOOM, 1.3F, split ? 1.45F : 0.9F);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class,
                 boss.getBoundingBox().inflate(26), this::validTarget)) {
@@ -103,7 +103,7 @@ final class DreamreaverCombat {
 
     private void pollen(ServerLevel level) {
         for (int i = -1; i <= 1; i++) {
-            Vec3 center = boss.cast().pollen(i);
+            Vec3 center = DreamreaverCast.pollen(boss.cast(), i);
             burst(level, center);
             for (LivingEntity victim : nearby(level, center, POLLEN_RADIUS)) {
                 if (hit(victim, 0.55F, 0)) {
@@ -122,7 +122,7 @@ final class DreamreaverCombat {
     }
 
     private void cross(ServerLevel level, int wave) {
-        Vec3 axis = boss.cast().crossAxis(wave);
+        Vec3 axis = crossAxis(boss.cast(), wave);
         Vec3 normal = axis.yRot((float) Math.PI / 2);
         burst(level, mark);
         for (LivingEntity victim : nearby(level, mark, 8.1)) {

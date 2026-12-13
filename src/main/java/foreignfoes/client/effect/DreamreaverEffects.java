@@ -2,6 +2,7 @@ package foreignfoes.client.effect;
 
 import foreignfoes.entity.Dreamreaver;
 import foreignfoes.entity.Dreamreaver.Action;
+import foreignfoes.entity.BossCast;
 import foreignfoes.entity.DreamreaverCast;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
@@ -14,7 +15,7 @@ final class DreamreaverEffects {
     private final EffectMesh mesh;
     private final Dreamreaver boss;
     private final Action action;
-    private final DreamreaverCast cast;
+    private final BossCast cast;
     private final Vec3 origin;
     private final double time;
     private final int color;
@@ -55,13 +56,13 @@ final class DreamreaverEffects {
                     double charge = unit((time - start) / (action.impact(i) - start));
                     switch (action) {
                         case POLLEN -> {
-                            for (int j = -1; j <= 1; j++) bloom(cast.pollen(j), POLLEN_RADIUS, charge, delta);
+                            for (int j = -1; j <= 1; j++) bloom(pollen(cast, j), POLLEN_RADIUS, charge, delta);
                         }
                         case SEEDS -> {
                             Vec3 target = delta >= 1 && i + 1 < action.waves() ? cast.previousMark() : cast.mark();
                             if (target != null) bloom(target, SEED_RADIUS, charge, delta);
                         }
-                        case CROSS -> cross(cast.crossAxis(i), charge, delta);
+                        case CROSS -> cross(crossAxis(cast, i), charge, delta);
                         case RIPPLES -> ripple(i * BAND_WIDTH, charge, delta);
                         default -> {}
                     }
@@ -203,10 +204,10 @@ final class DreamreaverEffects {
 
     private void rays(double dt) {
         if (dt >= 9) return;
-        Vec3 source = cast.eye(action);
+        Vec3 source = DreamreaverCast.eye(cast, action);
         double fade = unit(1 - dt / 9);
         double charge = unit(time / action.impact(0));
-        for (Vec3 dir : cast.rays(action)) {
+        for (Vec3 dir : DreamreaverCast.rays(cast, action)) {
             Vec3 end = boss.level().clip(new ClipContext(source, source.add(dir.scale(BEAM_LENGTH)),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, boss)).getLocation();
             Vec3 x = dir.cross(Math.abs(dir.y) > 0.95 ? X : UP).normalize();

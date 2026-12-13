@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import foreignfoes.ForeignFoes;
 import foreignfoes.client.effect.BossEffects;
 import foreignfoes.entity.Cacodemon;
+import foreignfoes.entity.CastingBoss;
 import foreignfoes.entity.Cinderspine;
 import foreignfoes.entity.Dreamreaver;
 import foreignfoes.entity.Duskbell;
@@ -61,15 +62,15 @@ public final class CreatureRenderers {
         }
     }
 
-    private static final class DreamreaverRenderer extends GeoEntityRenderer<Dreamreaver> {
-        private DreamreaverRenderer(EntityRendererProvider.Context context) {
-            super(context, new DreamreaverModel());
-            shadowRadius = 1.2F;
+    private abstract static class BossRenderer<T extends CastingBoss & GeoEntity> extends GeoEntityRenderer<T> {
+        BossRenderer(EntityRendererProvider.Context context, GeoModel<T> model, float radius) {
+            super(context, model);
+            shadowRadius = radius;
             addRenderLayer(new AutoGlowingGeoLayer<>(this));
         }
 
         @Override
-        public void renderRecursively(PoseStack pose, Dreamreaver boss, GeoBone bone, RenderType type,
+        public void renderRecursively(PoseStack pose, T boss, GeoBone bone, RenderType type,
                                       MultiBufferSource buffers, VertexConsumer vertices, boolean repeat, float partial,
                                       int light, int overlay, float red, float green, float blue, float alpha) {
             var tip = repeat ? null : BossEffects.tipOffset(boss.action(), bone.getName());
@@ -80,8 +81,14 @@ public final class CreatureRenderers {
         }
 
         @Override
-        protected float getDeathMaxRotation(Dreamreaver boss) {
+        protected float getDeathMaxRotation(T boss) {
             return 0;
+        }
+    }
+
+    private static final class DreamreaverRenderer extends BossRenderer<Dreamreaver> {
+        private DreamreaverRenderer(EntityRendererProvider.Context context) {
+            super(context, new DreamreaverModel(), 1.2F);
         }
     }
 
@@ -134,16 +141,9 @@ public final class CreatureRenderers {
         }
     }
 
-    private static final class DuskbellRenderer extends GeoEntityRenderer<Duskbell> {
+    private static final class DuskbellRenderer extends BossRenderer<Duskbell> {
         private DuskbellRenderer(EntityRendererProvider.Context context) {
-            super(context, new DuskbellModel());
-            shadowRadius = 1.25F;
-            addRenderLayer(new AutoGlowingGeoLayer<>(this));
-        }
-
-        @Override
-        protected float getDeathMaxRotation(Duskbell boss) {
-            return 0;
+            super(context, new DuskbellModel(), 1.25F);
         }
     }
 
