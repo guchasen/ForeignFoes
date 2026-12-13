@@ -1,6 +1,7 @@
 package foreignfoes.client;
 
 import foreignfoes.ForeignFoes;
+import foreignfoes.entity.Cinderspine;
 import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.ShoulderReaper;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -33,6 +34,7 @@ public final class CreatureRenderers {
         event.registerEntityRenderer(ForeignFoes.SHOULDER_REAPER.get(),
                 context -> new CreatureRenderer<>(context, new ShoulderReaperModel(), 0.5F));
         event.registerEntityRenderer(ForeignFoes.DUSKBELL.get(), DuskbellRenderer::new);
+        event.registerEntityRenderer(ForeignFoes.CINDERSPINE.get(), CinderspineRenderer::new);
     }
 
     private static <T extends Mob & GeoEntity> void register(EntityRenderersEvent.RegisterRenderers event,
@@ -45,6 +47,33 @@ public final class CreatureRenderers {
         private CreatureRenderer(EntityRendererProvider.Context context, GeoModel<T> model, float shadowRadius) {
             super(context, model);
             this.shadowRadius = shadowRadius;
+        }
+    }
+
+    private static final class CinderspineRenderer extends GeoEntityRenderer<Cinderspine> {
+        private CinderspineRenderer(EntityRendererProvider.Context context) {
+            super(context, new CinderspineModel());
+            shadowRadius = 2.4F;
+            addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        }
+
+        @Override
+        protected float getDeathMaxRotation(Cinderspine boss) {
+            return 0;
+        }
+    }
+
+    private static final class CinderspineModel extends DefaultedEntityGeoModel<Cinderspine> {
+        private CinderspineModel() {
+            super(ForeignFoes.CINDERSPINE.getId());
+        }
+
+        @Override
+        public void setCustomAnimations(Cinderspine boss, long instanceId, AnimationState<Cinderspine> state) {
+            super.setCustomAnimations(boss, instanceId, state);
+            for (var part : boss.getParts()) {
+                getBone(part.bone()).ifPresent(bone -> bone.setHidden(part.isBroken()));
+            }
         }
     }
 
