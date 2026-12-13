@@ -10,6 +10,7 @@ import foreignfoes.entity.Cinderspine;
 import foreignfoes.entity.Dreamreaver;
 import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.ShoulderReaper;
+import foreignfoes.entity.Soul;
 import foreignfoes.item.ConvergenceSealItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -57,6 +58,7 @@ public final class CreatureRenderers {
         register(event, ForeignFoes.LEAPER, 0.7F);
         event.registerEntityRenderer(ForeignFoes.CACODEMON.get(), CacodemonRenderer::new);
         event.registerEntityRenderer(ForeignFoes.DREAMREAVER.get(), DreamreaverRenderer::new);
+        event.registerEntityRenderer(ForeignFoes.SOUL.get(), SoulRenderer::new);
     }
 
     private static <T extends Mob & GeoEntity> void register(EntityRenderersEvent.RegisterRenderers event,
@@ -93,6 +95,12 @@ public final class CreatureRenderers {
         @Override
         protected float getDeathMaxRotation(T boss) {
             return 0;
+        }
+    }
+
+    private static final class SoulRenderer extends BossRenderer<Soul> {
+        private SoulRenderer(EntityRendererProvider.Context context) {
+            super(context, new DefaultedEntityGeoModel<>(ForeignFoes.SOUL.getId()), 0.65F);
         }
     }
 

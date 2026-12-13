@@ -8,6 +8,7 @@ import foreignfoes.entity.Dreamreaver;
 import foreignfoes.entity.Duskbell;
 import foreignfoes.entity.MossbackLizard;
 import foreignfoes.entity.ShoulderReaper;
+import foreignfoes.entity.Soul;
 import foreignfoes.entity.ThornbackSerpent;
 import foreignfoes.item.BossRelicItem;
 import foreignfoes.item.ConvergenceSealItem;
@@ -72,6 +73,8 @@ public final class ForeignFoes {
             registerEntity(Cacodemon.ID, Cacodemon::new, MobCategory.MONSTER, 1.65F, 2.25F);
     public static final RegistryObject<EntityType<Dreamreaver>> DREAMREAVER =
             registerEntity(Dreamreaver.ID, Dreamreaver::new, MobCategory.MONSTER, 2.25F, 3.85F);
+    public static final RegistryObject<EntityType<Soul>> SOUL =
+            registerEntity(Soul.ID, Soul::new, MobCategory.MONSTER, 1.12F, 3.12F);
 
     private static final RegistryObject<Item> THORNBACK_SERPENT_EGG = registerEgg(THORNBACK_SERPENT, 0x48553D, 0xC18144);
     private static final RegistryObject<Item> MOSSBACK_LIZARD_EGG = registerEgg(MOSSBACK_LIZARD, 0x496134, 0xB4C478);
@@ -83,6 +86,7 @@ public final class ForeignFoes {
     private static final RegistryObject<Item> LEAPER_EGG = registerEgg(LEAPER, 0x684244, 0x9E7062);
     private static final RegistryObject<Item> CACODEMON_EGG = registerEgg(CACODEMON, 0x801B2B, 0x92DE3A);
     private static final RegistryObject<Item> DREAMREAVER_EGG = registerEgg(DREAMREAVER, 0x66215E, 0xD0FC41);
+    private static final RegistryObject<Item> SOUL_EGG = registerEgg(SOUL, 0x1C1D28, 0xCB253B);
 
     public static final RegistryObject<Item> CONVERGENCE_SEAL =
             ITEMS.register("convergence_seal", ConvergenceSealItem::new);
@@ -108,6 +112,7 @@ public final class ForeignFoes {
                     output.accept(LEAPER_EGG.get());
                     output.accept(CACODEMON_EGG.get());
                     output.accept(DREAMREAVER_EGG.get());
+                    output.accept(SOUL_EGG.get());
                     output.accept(CONVERGENCE_SEAL.get());
                     output.accept(ECHO_BELL.get());
                     output.accept(CINDER_HEART.get());
@@ -171,6 +176,7 @@ public final class ForeignFoes {
         event.put(LEAPER.get(), monsterAttributes);
         event.put(CACODEMON.get(), Cacodemon.createAttributes().build());
         event.put(DREAMREAVER.get(), Dreamreaver.createAttributes().build());
+        event.put(SOUL.get(), Soul.createAttributes().build());
         event.put(MOSSBACK_LIZARD.get(), MossbackLizard.createAttributes().build());
     }
 }

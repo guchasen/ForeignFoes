@@ -1,4 +1,9 @@
 {
+  "entity.foreignfoes.soul": "魂",
+  "item.foreignfoes.soul_spawn_egg": "魂刷怪蛋",
+  "boss.foreignfoes.soul.dao": "%s · 壹 · 刀",
+  "boss.foreignfoes.soul.jian": "%s · 贰 · 剑",
+  "boss.foreignfoes.soul.fist": "%s · 叁 · 拳",
   "item.foreignfoes.convergence_seal": "三相契印",
   "item.foreignfoes.convergence_seal.target": "召唤目标 · %s",
   "item.foreignfoes.convergence_seal.switch": "潜行右键切换整叠契印的目标",

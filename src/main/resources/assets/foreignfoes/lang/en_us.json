@@ -1,4 +1,9 @@
 {
+  "entity.foreignfoes.soul": "Soul",
+  "item.foreignfoes.soul_spawn_egg": "Soul Spawn Egg",
+  "boss.foreignfoes.soul.dao": "%s · I · Saber",
+  "boss.foreignfoes.soul.jian": "%s · II · Sword",
+  "boss.foreignfoes.soul.fist": "%s · III · Fist",
   "item.foreignfoes.convergence_seal": "Seal of Convergence",
   "item.foreignfoes.convergence_seal.target": "Attuned to %s",
   "item.foreignfoes.convergence_seal.switch": "Sneak and use to cycle the target for this stack.",
