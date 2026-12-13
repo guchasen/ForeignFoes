@@ -35,6 +35,7 @@ public final class CreatureRenderers {
                 context -> new CreatureRenderer<>(context, new ShoulderReaperModel(), 0.5F));
         event.registerEntityRenderer(ForeignFoes.DUSKBELL.get(), DuskbellRenderer::new);
         event.registerEntityRenderer(ForeignFoes.CINDERSPINE.get(), CinderspineRenderer::new);
+        register(event, ForeignFoes.LEAPER, 0.7F);
     }
 
     private static <T extends Mob & GeoEntity> void register(EntityRenderersEvent.RegisterRenderers event,

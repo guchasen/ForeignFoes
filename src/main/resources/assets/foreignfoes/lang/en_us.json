@@ -5,6 +5,7 @@
   "entity.foreignfoes.oborogarasu": "Oborogarasu",
   "entity.foreignfoes.shoulder_reaper": "Shoulder Reaper",
   "entity.foreignfoes.duskbell": "Duskbell Hierophant",
+  "entity.foreignfoes.leaper": "Leaper",
   "entity.foreignfoes.cinderspine": "Cinderspine Emperor",
   "item.foreignfoes.cinderspine_spawn_egg": "Cinderspine Emperor Spawn Egg",
   "part.foreignfoes.left_claw": "Left claw",
@@ -18,5 +19,6 @@
   "item.foreignfoes.oborogarasu_spawn_egg": "Oborogarasu Spawn Egg",
   "item.foreignfoes.shoulder_reaper_spawn_egg": "Shoulder Reaper Spawn Egg",
   "item.foreignfoes.duskbell_spawn_egg": "Duskbell Hierophant Spawn Egg",
+  "item.foreignfoes.leaper_spawn_egg": "Leaper Spawn Egg",
   "itemGroup.foreignfoes.creatures": "Foreign Foes"
 }
